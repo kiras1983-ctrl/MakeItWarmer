@@ -12,21 +12,14 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = MakeItWarmerMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class TemperatureHudOverlay {
-
     @SubscribeEvent
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "temperature_indicator", (gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) {
-                return;
-            }
-
+            if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) return;
             ResourceLocation icon = ClientTemperatureData.getLevel().getTexture();
-            int x = (screenWidth / 2) - 8;
-            int y = screenHeight - 43;
-
             RenderSystem.enableBlend();
-            guiGraphics.blit(icon, x, y, 0, 0, 16, 16, 16, 16);
+            guiGraphics.blit(icon, (screenWidth / 2) - 8, screenHeight - 43, 0, 0, 16, 16, 16, 16);
             RenderSystem.disableBlend();
         });
     }

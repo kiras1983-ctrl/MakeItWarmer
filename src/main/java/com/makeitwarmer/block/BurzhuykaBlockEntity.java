@@ -2,12 +2,12 @@ package com.makeitwarmer.block;
 
 import com.makeitwarmer.MakeItWarmerMod;
 import com.makeitwarmer.menu.BurzhuykaMenu;
+import com.makeitwarmer.util.WoodFuelHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,6 +46,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
         public void set(int index, int value) {
             switch (index) {
                 case 0 -> heatLevel = value;
+                case 1 -> setDamper(value);
                 case 3 -> burnTime = value;
                 case 4 -> burnDuration = value;
             }
@@ -62,28 +62,19 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
         super(MakeItWarmerMod.BURZHUYKA_BE.get(), pos, state);
     }
 
-    public static boolean isValidWoodFuel(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (stack.is(Items.COAL) || stack.is(Items.COAL_BLOCK) || stack.is(Items.LAVA_BUCKET) || stack.is(Items.BLAZE_ROD)) {
-            return false;
+    public void setDamper(int newDamper) {
+        if (level == null) return;
+        int clamped = Math.max(0, Math.min(2, newDamper));
+        BlockState state = getBlockState();
+        if (state.getValue(BurzhuykaBlock.DAMPER) != clamped) {
+            level.setBlock(worldPosition, state.setValue(BurzhuykaBlock.DAMPER, clamped), 3);
+            level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + clamped * 0.15F);
+            setChanged();
         }
-        return stack.is(Items.CHARCOAL)
-                || stack.is(Items.STICK)
-                || stack.is(ItemTags.LOGS_THAT_BURN)
-                || stack.is(ItemTags.PLANKS)
-                || stack.is(ItemTags.WOODEN_SLABS)
-                || stack.is(ItemTags.WOODEN_STAIRS)
-                || stack.is(ItemTags.WOODEN_FENCES)
-                || stack.is(ItemTags.SAPLINGS);
     }
 
     public void cycleDamper() {
-        if (level == null) return;
-        BlockState state = getBlockState();
-        int nextDamper = (state.getValue(BurzhuykaBlock.DAMPER) + 1) % 3;
-        level.setBlock(worldPosition, state.setValue(BurzhuykaBlock.DAMPER, nextDamper), 3);
-        level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + nextDamper * 0.15F);
-        setChanged();
+        setDamper((getBlockState().getValue(BurzhuykaBlock.DAMPER) + 1) % 3);
     }
 
     public ItemStack getFuelStack() {
@@ -122,7 +113,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
                 dirty = true;
             }
 
-            if (be.burnTime <= 0 && !be.fuelStack.isEmpty() && isValidWoodFuel(be.fuelStack)) {
+            if (be.burnTime <= 0 && !be.fuelStack.isEmpty() && WoodFuelHelper.isWoodFuel(be.fuelStack)) {
                 int baseBurn = ForgeHooks.getBurnTime(be.fuelStack, RecipeType.SMELTING);
                 if (baseBurn <= 0) baseBurn = 300;
                 if (welded) {
@@ -176,6 +167,11 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
     }
 
     @Override
+    public int getMaxStackSize() {
+        return 16;
+    }
+
+    @Override
     public boolean isEmpty() {
         return fuelStack.isEmpty();
     }
@@ -214,8 +210,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
 
     @Override
     public boolean stillValid(Player player) {
-        if (this.level == null || this.level.getBlockEntity(this.worldPosition) != this) return false;
-        return player.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64.0D;
+        return Container.stillValidBlockEntity(this, player);
     }
 
     @Override
@@ -226,7 +221,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == 0 && isValidWoodFuel(stack);
+        return slot == 0 && WoodFuelHelper.isWoodFuel(stack);
     }
 
     @Override

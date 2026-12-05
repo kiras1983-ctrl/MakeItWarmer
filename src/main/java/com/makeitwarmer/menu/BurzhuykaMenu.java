@@ -1,7 +1,7 @@
 package com.makeitwarmer.menu;
 
 import com.makeitwarmer.MakeItWarmerMod;
-import com.makeitwarmer.block.BurzhuykaBlockEntity;
+import com.makeitwarmer.util.WoodFuelHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -15,6 +15,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class BurzhuykaMenu extends AbstractContainerMenu {
+    public static final int FUEL_SLOT_X = 80;
+    public static final int FUEL_SLOT_Y = 18;
+
     private final Container container;
     private final ContainerData data;
     private final BlockPos blockPos;
@@ -31,11 +34,15 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
         this.data = data;
         this.blockPos = pos;
 
-        // Точная позиция рамки слота над огнём (80, 27) — совпадает с серой рамкой в GUI!
-        this.addSlot(new Slot(container, 0, 80, 27) {
+        this.addSlot(new Slot(container, 0, FUEL_SLOT_X, FUEL_SLOT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return BurzhuykaBlockEntity.isValidWoodFuel(stack);
+                return WoodFuelHelper.isWoodFuel(stack);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 16;
             }
         });
 
@@ -80,7 +87,7 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (BurzhuykaBlockEntity.isValidWoodFuel(slotStack)) {
+                if (WoodFuelHelper.isWoodFuel(slotStack)) {
                     if (!this.moveItemStackTo(slotStack, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
