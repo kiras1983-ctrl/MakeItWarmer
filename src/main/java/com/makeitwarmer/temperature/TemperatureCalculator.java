@@ -4,6 +4,7 @@ import com.makeitwarmer.block.BurzhuykaBlock;
 import com.makeitwarmer.block.BurzhuykaBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -37,14 +38,19 @@ public class TemperatureCalculator {
             }
         }
 
+        // Проверка: не суперплоский ли мир (чтобы Y=-60 на суперплоскости не считался глубокой пещерой)
+        boolean isFlatWorld = (level instanceof ServerLevel serverLevel) && serverLevel.isFlat();
         int y = pos.getY();
-        if (y > 95) {
-            temp -= (y - 95) * 0.008F;
-        } else if (y < 45 && !level.canSeeSky(pos)) {
-            if (y < 0) {
-                temp = Math.max(temp, 0.45F + Math.abs(y) * 0.006F);
-            } else {
-                temp = Math.min(temp, -0.35F);
+
+        if (!isFlatWorld) {
+            if (y > 95) {
+                temp -= (y - 95) * 0.008F;
+            } else if (y < 45 && !level.canSeeSky(pos)) {
+                if (y < 0) {
+                    temp = Math.max(temp, 0.45F + Math.abs(y) * 0.006F);
+                } else {
+                    temp = Math.min(temp, -0.35F);
+                }
             }
         }
 

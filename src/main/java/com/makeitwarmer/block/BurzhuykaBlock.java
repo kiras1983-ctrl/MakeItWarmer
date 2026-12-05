@@ -3,13 +3,13 @@ package com.makeitwarmer.block;
 import com.makeitwarmer.MakeItWarmerMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class BurzhuykaBlock extends BaseEntityBlock {
@@ -85,19 +86,10 @@ public class BurzhuykaBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
 
-        ItemStack held = player.getItemInHand(hand);
-        if (!held.isEmpty() && BurzhuykaBlockEntity.isValidWoodFuel(held)) {
-            ItemStack remainder = burzhuyka.insertFuel(held.copy());
-            if (remainder.getCount() != held.getCount()) {
-                if (!player.getAbilities().instabuild) {
-                    player.setItemInHand(hand, remainder);
-                }
-                level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
-                return InteractionResult.CONSUME;
-            }
+        if (player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, burzhuyka, pos);
         }
-
-        return InteractionResult.PASS;
+        return InteractionResult.CONSUME;
     }
 
     @Override
