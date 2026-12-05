@@ -16,13 +16,10 @@ public class TemperatureEvents {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
-        if (player.isCreative() || player.isSpectator()) return;
-
-        if (player.tickCount % 10 != 0) return;
+        if (player.isCreative() || player.isSpectator() || player.tickCount % 10 != 0) return;
 
         float target = TemperatureCalculator.calculateTargetTemperature(player);
         float current = player.getPersistentData().getFloat(NBT_TEMP_KEY);
-
         current += (target - current) * 0.08F;
         player.getPersistentData().putFloat(NBT_TEMP_KEY, current);
 
