@@ -24,30 +24,28 @@ public class TemperatureParticleHandler {
 
         TemperatureLevel level = ClientTemperatureData.getLevel();
 
-        // Лёгкий мелкий пар изо рта, летящий вперёд по взгляду (без protected setAlpha)
-        if ((level == TemperatureLevel.COOL || level == TemperatureLevel.COLD) && player.tickCount % 55 == 0) {
+        if ((level == TemperatureLevel.COOL || level == TemperatureLevel.COLD) && player.tickCount % 50 == 0) {
             Vec3 look = player.getLookAngle();
-            double px = player.getX() + look.x * 0.42;
-            double py = player.getEyeY() - 0.16;
-            double pz = player.getZ() + look.z * 0.42;
+            double px = player.getX() + look.x * 0.35;
+            double py = player.getEyeY() - 0.14;
+            double pz = player.getZ() + look.z * 0.35;
 
-            double vx = look.x * 0.048 + (player.getRandom().nextDouble() - 0.5) * 0.006;
-            double vy = 0.008;
-            double vz = look.z * 0.048 + (player.getRandom().nextDouble() - 0.5) * 0.006;
+            double vx = look.x * 0.045 + (player.getRandom().nextDouble() - 0.5) * 0.008;
+            double vy = 0.012;
+            double vz = look.z * 0.045 + (player.getRandom().nextDouble() - 0.5) * 0.008;
 
             Particle breath = mc.particleEngine.createParticle(ParticleTypes.CLOUD, px, py, pz, vx, vy, vz);
             if (breath != null) {
                 breath.scale(0.14F);
-                breath.setLifetime(16);
+                breath.setLifetime(18);
             }
         }
 
-        // Редкие мелкие капли пота сбоку от головы
-        if ((level == TemperatureLevel.HOT || level == TemperatureLevel.VERY_HOT) && player.tickCount % 35 == 0) {
+        if ((level == TemperatureLevel.HOT || level == TemperatureLevel.VERY_HOT) && player.tickCount % 30 == 0) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2;
-            double px = player.getX() + Math.cos(angle) * 0.34;
-            double py = player.getEyeY() + 0.04;
-            double pz = player.getZ() + Math.sin(angle) * 0.34;
+            double px = player.getX() + Math.cos(angle) * 0.32;
+            double py = player.getEyeY() + 0.05;
+            double pz = player.getZ() + Math.sin(angle) * 0.32;
 
             Particle sweat = mc.particleEngine.createParticle(ParticleTypes.DRIPPING_WATER, px, py, pz, 0.0, -0.02, 0.0);
             if (sweat != null) {

@@ -31,6 +31,7 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
         this.data = data;
         this.blockPos = pos;
 
+        // Точная позиция рамки слота над огнём (80, 27) — совпадает с серой рамкой в GUI!
         this.addSlot(new Slot(container, 0, 80, 27) {
             @Override
             public boolean mayPlace(ItemStack stack) {

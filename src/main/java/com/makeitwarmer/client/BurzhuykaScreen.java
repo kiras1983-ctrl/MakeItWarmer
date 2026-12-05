@@ -20,14 +20,17 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     private static final ResourceLocation GUI_LIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_lit.png");
     private static final ResourceLocation GUI_SPRITES = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_sprites.png");
 
-    private static final int DAMPER_X = 18;
-    private static final int DAMPER_Y = 27;
-    private static final int DAMPER_SIZE = 16;
+    // Точные координаты рамки поддувала на фоне (x=17..39, y=26..61 -> 22x35)
+    private static final int DAMPER_X = 17;
+    private static final int DAMPER_Y = 26;
+    private static final int DAMPER_W = 22;
+    private static final int DAMPER_H = 35;
 
-    private static final int HEAT_X = 136;
-    private static final int HEAT_Y = 22;
+    // Точные координаты шкалы прогрева (x=130..142, y=18..65 -> 12x47)
+    private static final int HEAT_X = 130;
+    private static final int HEAT_Y = 18;
     private static final int HEAT_W = 12;
-    private static final int HEAT_H = 38;
+    private static final int HEAT_H = 47;
 
     public BurzhuykaScreen(BurzhuykaMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -44,7 +47,7 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
         int relX = mouseX - this.leftPos;
         int relY = mouseY - this.topPos;
 
-        if (relX >= DAMPER_X && relX < DAMPER_X + DAMPER_SIZE && relY >= DAMPER_Y && relY < DAMPER_Y + DAMPER_SIZE) {
+        if (relX >= DAMPER_X && relX < DAMPER_X + DAMPER_W && relY >= DAMPER_Y && relY < DAMPER_Y + DAMPER_H) {
             int damper = this.menu.getDamperState();
             guiGraphics.renderComponentTooltip(this.font, List.of(
                     Component.translatable("gui.makeitwarmer.damper." + damper),
@@ -62,12 +65,23 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
         ResourceLocation bg = this.menu.isLit() ? GUI_LIT : GUI_UNLIT;
-        guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
+        // Отрисовка 1 из 3 состояний заслонки из атласа 128x128 (шаг X = 24, размер 22x35)
         int damper = Math.max(0, Math.min(2, this.menu.getDamperState()));
-        guiGraphics.blit(GUI_SPRITES, this.leftPos + DAMPER_X, this.topPos + DAMPER_Y, damper * 16, 0, DAMPER_SIZE, DAMPER_SIZE);
+        guiGraphics.blit(GUI_SPRITES,
+                this.leftPos + DAMPER_X,
+                this.topPos + DAMPER_Y,
+                damper * 24,
+                0,
+                DAMPER_W,
+                DAMPER_H,
+                128,
+                128);
 
+        // Отрисовка столбика прогрева (в атласе 128x128 лежит на u=73, v=0, размер 12x47)
         int heat = Math.max(0, Math.min(100, this.menu.getHeatPercent()));
         int filledHeight = Math.round((heat / 100.0F) * HEAT_H);
         if (filledHeight > 0) {
@@ -75,11 +89,14 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
             guiGraphics.blit(GUI_SPRITES,
                     this.leftPos + HEAT_X,
                     this.topPos + HEAT_Y + offset,
-                    0,
-                    16 + offset,
+                    73,
+                    offset,
                     HEAT_W,
-                    filledHeight);
+                    filledHeight,
+                    128,
+                    128);
         }
+        RenderSystem.disableBlend();
     }
 
     @Override
@@ -87,7 +104,7 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
         if (button == 0) {
             double relX = mouseX - this.leftPos;
             double relY = mouseY - this.topPos;
-            if (relX >= DAMPER_X && relX < DAMPER_X + DAMPER_SIZE && relY >= DAMPER_Y && relY < DAMPER_Y + DAMPER_SIZE) {
+            if (relX >= DAMPER_X && relX < DAMPER_X + DAMPER_W && relY >= DAMPER_Y && relY < DAMPER_Y + DAMPER_H) {
                 if (this.minecraft != null) {
                     this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 }
