@@ -11,11 +11,6 @@ public class ClientTemperatureData {
         level = TemperatureLevel.fromId(levelId);
     }
 
-    public static float getTemperature() {
-        return temperature;
-    }
-
-    public static TemperatureLevel getLevel() {
-        return level;
-    }
+    public static float getTemperature() { return temperature; }
+    public static TemperatureLevel getLevel() { return level; }
 }

@@ -20,6 +20,7 @@ public class TemperatureEvents {
 
         float target = TemperatureCalculator.calculateTargetTemperature(player);
         float current = player.getPersistentData().getFloat(NBT_TEMP_KEY);
+
         current += (target - current) * 0.08F;
         player.getPersistentData().putFloat(NBT_TEMP_KEY, current);
 

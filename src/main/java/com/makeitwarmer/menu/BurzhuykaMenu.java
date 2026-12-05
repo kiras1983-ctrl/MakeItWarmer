@@ -15,26 +15,23 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class BurzhuykaMenu extends AbstractContainerMenu {
-    public static final int FUEL_SLOT_X = 80;
-    public static final int FUEL_SLOT_Y = 18;
-
     private final Container container;
     private final ContainerData data;
     private final BlockPos blockPos;
 
     public BurzhuykaMenu(int containerId, Inventory playerInv, FriendlyByteBuf extraData) {
-        this(containerId, playerInv, new SimpleContainer(1), new SimpleContainerData(5), extraData.readBlockPos());
+        this(containerId, playerInv, new SimpleContainer(1), new SimpleContainerData(3), extraData.readBlockPos());
     }
 
     public BurzhuykaMenu(int containerId, Inventory playerInv, Container container, ContainerData data, BlockPos pos) {
         super(MakeItWarmerMod.BURZHUYKA_MENU.get(), containerId);
         checkContainerSize(container, 1);
-        checkContainerDataCount(data, 5);
+        checkContainerDataCount(data, 3);
         this.container = container;
         this.data = data;
         this.blockPos = pos;
 
-        this.addSlot(new Slot(container, 0, FUEL_SLOT_X, FUEL_SLOT_Y) {
+        this.addSlot(new Slot(container, 0, 80, 18) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return WoodFuelHelper.isWoodFuel(stack);
@@ -59,21 +56,10 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
         this.addDataSlots(data);
     }
 
-    public int getHeatPercent() {
-        return data.get(0);
-    }
-
-    public int getDamperState() {
-        return data.get(1);
-    }
-
-    public boolean isLit() {
-        return data.get(2) == 1;
-    }
-
-    public BlockPos getBlockPos() {
-        return blockPos;
-    }
+    public int getHeatPercent() { return data.get(0); }
+    public int getDamperState() { return data.get(1); }
+    public boolean isLit() { return data.get(2) == 1; }
+    public BlockPos getBlockPos() { return blockPos; }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
@@ -83,32 +69,17 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
             ItemStack slotStack = slot.getItem();
             itemstack = slotStack.copy();
             if (index == 0) {
-                if (!this.moveItemStackTo(slotStack, 1, 37, true)) {
-                    return ItemStack.EMPTY;
-                }
+                if (!this.moveItemStackTo(slotStack, 1, 37, true)) return ItemStack.EMPTY;
+            } else if (WoodFuelHelper.isWoodFuel(slotStack)) {
+                if (!this.moveItemStackTo(slotStack, 0, 1, false)) return ItemStack.EMPTY;
             } else {
-                if (WoodFuelHelper.isWoodFuel(slotStack)) {
-                    if (!this.moveItemStackTo(slotStack, 0, 1, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else if (index < 28) {
-                    if (!this.moveItemStackTo(slotStack, 28, 37, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else if (index < 37 && !this.moveItemStackTo(slotStack, 1, 28, false)) {
-                    return ItemStack.EMPTY;
-                }
-            }
-
-            if (slotStack.isEmpty()) {
-                slot.setByPlayer(ItemStack.EMPTY);
-            } else {
-                slot.setChanged();
-            }
-
-            if (slotStack.getCount() == itemstack.getCount()) {
                 return ItemStack.EMPTY;
             }
+
+            if (slotStack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+            else slot.setChanged();
+
+            if (slotStack.getCount() == itemstack.getCount()) return ItemStack.EMPTY;
             slot.onTake(player, slotStack);
         }
         return itemstack;

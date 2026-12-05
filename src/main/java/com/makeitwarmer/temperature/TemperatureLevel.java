@@ -18,13 +18,8 @@ public enum TemperatureLevel {
         this.texture = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/" + textureName + ".png");
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public ResourceLocation getTexture() {
-        return texture;
-    }
+    public int getId() { return id; }
+    public ResourceLocation getTexture() { return texture; }
 
     public static TemperatureLevel fromId(int id) {
         for (TemperatureLevel level : values()) {

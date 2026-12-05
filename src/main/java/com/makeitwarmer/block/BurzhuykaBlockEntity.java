@@ -36,25 +36,18 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
                 case 0 -> Math.round(heatLevel);
                 case 1 -> getBlockState().getValue(BurzhuykaBlock.DAMPER);
                 case 2 -> getBlockState().getValue(BurzhuykaBlock.LIT) ? 1 : 0;
-                case 3 -> burnTime;
-                case 4 -> burnDuration;
                 default -> 0;
             };
         }
 
         @Override
         public void set(int index, int value) {
-            switch (index) {
-                case 0 -> heatLevel = value;
-                case 1 -> setDamper(value);
-                case 3 -> burnTime = value;
-                case 4 -> burnDuration = value;
-            }
+            if (index == 0) heatLevel = value;
         }
 
         @Override
         public int getCount() {
-            return 5;
+            return 3;
         }
     };
 
@@ -62,19 +55,15 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
         super(MakeItWarmerMod.BURZHUYKA_BE.get(), pos, state);
     }
 
-    public void setDamper(int newDamper) {
+    public void setDamper(int nextDamper) {
         if (level == null) return;
-        int clamped = Math.max(0, Math.min(2, newDamper));
+        int clamped = Math.max(0, Math.min(2, nextDamper));
         BlockState state = getBlockState();
         if (state.getValue(BurzhuykaBlock.DAMPER) != clamped) {
             level.setBlock(worldPosition, state.setValue(BurzhuykaBlock.DAMPER, clamped), 3);
             level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + clamped * 0.15F);
             setChanged();
         }
-    }
-
-    public void cycleDamper() {
-        setDamper((getBlockState().getValue(BurzhuykaBlock.DAMPER) + 1) % 3);
     }
 
     public ItemStack getFuelStack() {
@@ -162,24 +151,13 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
     }
 
     @Override
-    public int getContainerSize() {
-        return 1;
-    }
+    public int getContainerSize() { return 1; }
 
     @Override
-    public int getMaxStackSize() {
-        return 16;
-    }
+    public boolean isEmpty() { return fuelStack.isEmpty(); }
 
     @Override
-    public boolean isEmpty() {
-        return fuelStack.isEmpty();
-    }
-
-    @Override
-    public ItemStack getItem(int slot) {
-        return slot == 0 ? fuelStack : ItemStack.EMPTY;
-    }
+    public ItemStack getItem(int slot) { return slot == 0 ? fuelStack : ItemStack.EMPTY; }
 
     @Override
     public ItemStack removeItem(int slot, int amount) {
@@ -201,16 +179,20 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
     public void setItem(int slot, ItemStack stack) {
         if (slot == 0) {
             fuelStack = stack;
-            if (stack.getCount() > getMaxStackSize()) {
-                stack.setCount(getMaxStackSize());
+            if (stack.getCount() > 16) {
+                stack.setCount(16);
             }
             setChanged();
         }
     }
 
     @Override
+    public int getMaxStackSize() { return 16; }
+
+    @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        if (this.level == null || this.level.getBlockEntity(this.worldPosition) != this) return false;
+        return player.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64.0D;
     }
 
     @Override

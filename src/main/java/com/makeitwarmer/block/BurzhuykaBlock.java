@@ -71,17 +71,14 @@ public class BurzhuykaBlock extends BaseEntityBlock {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof BurzhuykaBlockEntity burzhuyka)) {
             return InteractionResult.PASS;
         }
-
         if (player.isShiftKeyDown()) {
-            burzhuyka.cycleDamper();
+            burzhuyka.setDamper((state.getValue(DAMPER) + 1) % 3);
             return InteractionResult.CONSUME;
         }
-
         if (player instanceof ServerPlayer serverPlayer) {
             NetworkHooks.openScreen(serverPlayer, burzhuyka, pos);
         }
