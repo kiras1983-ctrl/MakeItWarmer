@@ -4,8 +4,6 @@ import com.makeitwarmer.MakeItWarmerMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -80,9 +78,7 @@ public class BurzhuykaBlock extends BaseEntityBlock {
         }
 
         if (player.isShiftKeyDown()) {
-            int nextDamper = (state.getValue(DAMPER) + 1) % 3;
-            level.setBlock(pos, state.setValue(DAMPER, nextDamper), 3);
-            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + nextDamper * 0.15F);
+            burzhuyka.cycleDamper();
             return InteractionResult.CONSUME;
         }
 

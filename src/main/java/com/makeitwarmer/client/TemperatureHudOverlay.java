@@ -23,7 +23,7 @@ public class TemperatureHudOverlay {
 
             ResourceLocation icon = ClientTemperatureData.getLevel().getTexture();
             int x = (screenWidth / 2) - 8;
-            int y = screenHeight - 40;
+            int y = screenHeight - 43;
 
             RenderSystem.enableBlend();
             guiGraphics.blit(icon, x, y, 0, 0, 16, 16, 16, 16);

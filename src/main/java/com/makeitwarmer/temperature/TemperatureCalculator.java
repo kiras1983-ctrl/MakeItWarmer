@@ -38,11 +38,9 @@ public class TemperatureCalculator {
             }
         }
 
-        // Проверка: не суперплоский ли мир (чтобы Y=-60 на суперплоскости не считался глубокой пещерой)
-        boolean isFlatWorld = (level instanceof ServerLevel serverLevel) && serverLevel.isFlat();
+        boolean isFlat = level instanceof ServerLevel sl && sl.isFlat();
         int y = pos.getY();
-
-        if (!isFlatWorld) {
+        if (!isFlat) {
             if (y > 95) {
                 temp -= (y - 95) * 0.008F;
             } else if (y < 45 && !level.canSeeSky(pos)) {

@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
@@ -92,10 +91,11 @@ public class ModNetwork {
         public void handle(Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer player = ctx.get().getSender();
-                if (player != null && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0) {
-                    BlockEntity be = player.level().getBlockEntity(pos);
-                    if (be instanceof BurzhuykaBlockEntity burzhuyka) {
-                        burzhuyka.cycleDamper();
+                if (player != null && player.level().isLoaded(pos)) {
+                    if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D) {
+                        if (player.level().getBlockEntity(pos) instanceof BurzhuykaBlockEntity be) {
+                            be.cycleDamper();
+                        }
                     }
                 }
             });

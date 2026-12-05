@@ -3,12 +3,12 @@ package com.makeitwarmer.block;
 import com.makeitwarmer.MakeItWarmerMod;
 import com.makeitwarmer.menu.BurzhuykaMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,39 +21,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler itemHandler = new ItemStackHandler(1) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return isValidWoodFuel(stack);
-        }
-    };
-
-    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
-
+public class BurzhuykaBlockEntity extends BlockEntity implements Container, MenuProvider {
+    private ItemStack fuelStack = ItemStack.EMPTY;
     private int burnTime = 0;
     private int burnDuration = 0;
     private int closedDamperTicks = 0;
     private float heatLevel = 0.0F;
 
-    protected final ContainerData data = new ContainerData() {
+    protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> Math.round(heatLevel * 10.0F); // 0..1000
+                case 0 -> Math.round(heatLevel);
                 case 1 -> getBlockState().getValue(BurzhuykaBlock.DAMPER);
                 case 2 -> getBlockState().getValue(BurzhuykaBlock.LIT) ? 1 : 0;
                 case 3 -> burnTime;
@@ -65,7 +46,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
         @Override
         public void set(int index, int value) {
             switch (index) {
-                case 0 -> heatLevel = value / 10.0F;
+                case 0 -> heatLevel = value;
                 case 3 -> burnTime = value;
                 case 4 -> burnDuration = value;
             }
@@ -96,16 +77,17 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
                 || stack.is(ItemTags.SAPLINGS);
     }
 
-    public ItemStackHandler getItemHandler() {
-        return itemHandler;
-    }
-
-    public ContainerData getContainerData() {
-        return data;
+    public void cycleDamper() {
+        if (level == null) return;
+        BlockState state = getBlockState();
+        int nextDamper = (state.getValue(BurzhuykaBlock.DAMPER) + 1) % 3;
+        level.setBlock(worldPosition, state.setValue(BurzhuykaBlock.DAMPER, nextDamper), 3);
+        level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + nextDamper * 0.15F);
+        setChanged();
     }
 
     public ItemStack getFuelStack() {
-        return itemHandler.getStackInSlot(0);
+        return fuelStack;
     }
 
     public float getHeatLevel() {
@@ -114,15 +96,6 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
 
     public boolean isWelded() {
         return getBlockState().getBlock() instanceof BurzhuykaBlock b && b.isWeldedTier();
-    }
-
-    public void cycleDamper() {
-        if (level == null || level.isClientSide) return;
-        BlockState state = getBlockState();
-        int nextDamper = (state.getValue(BurzhuykaBlock.DAMPER) + 1) % 3;
-        level.setBlock(worldPosition, state.setValue(BurzhuykaBlock.DAMPER, nextDamper), 3);
-        level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, 0.9F + nextDamper * 0.15F);
-        setChanged();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BurzhuykaBlockEntity be) {
@@ -149,16 +122,15 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
                 dirty = true;
             }
 
-            ItemStack fuel = be.itemHandler.getStackInSlot(0);
-            if (be.burnTime <= 0 && !fuel.isEmpty() && isValidWoodFuel(fuel)) {
-                int baseBurn = ForgeHooks.getBurnTime(fuel, RecipeType.SMELTING);
+            if (be.burnTime <= 0 && !be.fuelStack.isEmpty() && isValidWoodFuel(be.fuelStack)) {
+                int baseBurn = ForgeHooks.getBurnTime(be.fuelStack, RecipeType.SMELTING);
                 if (baseBurn <= 0) baseBurn = 300;
                 if (welded) {
                     baseBurn = Math.round(baseBurn * 1.35F);
                 }
                 be.burnTime = baseBurn;
                 be.burnDuration = baseBurn;
-                fuel.shrink(1);
+                be.fuelStack.shrink(1);
                 dirty = true;
             }
         }
@@ -195,33 +167,72 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new BurzhuykaMenu(containerId, playerInventory, this, this.data);
+        return new BurzhuykaMenu(containerId, playerInventory, this, this.dataAccess, this.worldPosition);
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return lazyItemHandler.cast();
+    public int getContainerSize() {
+        return 1;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return fuelStack.isEmpty();
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        return slot == 0 ? fuelStack : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        if (slot != 0 || fuelStack.isEmpty()) return ItemStack.EMPTY;
+        ItemStack split = fuelStack.split(amount);
+        if (!split.isEmpty()) setChanged();
+        return split;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        if (slot != 0) return ItemStack.EMPTY;
+        ItemStack old = fuelStack;
+        fuelStack = ItemStack.EMPTY;
+        return old;
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        if (slot == 0) {
+            fuelStack = stack;
+            if (stack.getCount() > getMaxStackSize()) {
+                stack.setCount(getMaxStackSize());
+            }
+            setChanged();
         }
-        return super.getCapability(cap, side);
     }
 
     @Override
-    public void onLoad() {
-        super.onLoad();
-        lazyItemHandler = LazyOptional.of(() -> itemHandler);
+    public boolean stillValid(Player player) {
+        if (this.level == null || this.level.getBlockEntity(this.worldPosition) != this) return false;
+        return player.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64.0D;
     }
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        lazyItemHandler.invalidate();
+    public void clearContent() {
+        fuelStack = ItemStack.EMPTY;
+        setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == 0 && isValidWoodFuel(stack);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.put("Inventory", itemHandler.serializeNBT());
+        tag.put("Fuel", fuelStack.save(new CompoundTag()));
         tag.putInt("BurnTime", burnTime);
         tag.putInt("BurnDuration", burnDuration);
         tag.putInt("ClosedDamperTicks", closedDamperTicks);
@@ -231,9 +242,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        if (tag.contains("Inventory")) {
-            itemHandler.deserializeNBT(tag.getCompound("Inventory"));
-        }
+        fuelStack = ItemStack.of(tag.getCompound("Fuel"));
         burnTime = tag.getInt("BurnTime");
         burnDuration = tag.getInt("BurnDuration");
         closedDamperTicks = tag.getInt("ClosedDamperTicks");
