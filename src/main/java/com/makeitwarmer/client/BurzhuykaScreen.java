@@ -18,6 +18,7 @@ import java.util.List;
 public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     private static final ResourceLocation GUI_UNLIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_unlit.png");
     private static final ResourceLocation GUI_LIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_lit.png");
+    private static final ResourceLocation GUI_SPRITES = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_sprites.png");
 
     private static final int DAMPER_X = 17;
     private static final int DAMPER_Y = 26;
@@ -62,27 +63,10 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
         ResourceLocation bg = this.menu.isLit() ? GUI_LIT : GUI_UNLIT;
         guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
 
-        // Тонкая цветная полоска-индикатор поддувала: низ (0), середина (1), верх (2)
         int damper = Math.max(0, Math.min(2, this.menu.getDamperState()));
-        int sliderY = switch (damper) {
-            case 0 -> this.topPos + DAMPER_Y + DAMPER_H - 7;
-            case 1 -> this.topPos + DAMPER_Y + (DAMPER_H / 2) - 1;
-            default -> this.topPos + DAMPER_Y + 4;
-        };
-        int sliderColor = switch (damper) {
-            case 0 -> 0xFF8B1A1A;
-            case 1 -> 0xFFFF8C00;
-            default -> 0xFFFFEA00;
-        };
-        guiGraphics.fill(
-                this.leftPos + DAMPER_X + 5,
-                sliderY,
-                this.leftPos + DAMPER_X + DAMPER_W - 5,
-                sliderY + 3,
-                sliderColor
-        );
+        int spriteU = damper * 23;
+        guiGraphics.blit(GUI_SPRITES, this.leftPos + DAMPER_X, this.topPos + DAMPER_Y, spriteU, 0, DAMPER_W, DAMPER_H, 128, 128);
 
-        // Белая обводка при наведении курсора на регулятор поддувала
         if (isHovering(DAMPER_X, DAMPER_Y, DAMPER_W, DAMPER_H, mouseX, mouseY)) {
             int x1 = this.leftPos + DAMPER_X;
             int y1 = this.topPos + DAMPER_Y;
@@ -95,19 +79,21 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
             guiGraphics.fill(x2 - 1, y1, x2, y2, white);
         }
 
-        // Термометр прогрева: градиент от оранжевого (#FFA500) к раскалённо-красному (#FF0000) снизу вверх
         int heat = Math.max(0, Math.min(100, this.menu.getHeatPercent()));
         int fillH = Math.round(HEAT_H * (heat / 100.0F));
         if (fillH > 0) {
-            int baseX = this.leftPos + HEAT_X;
-            int baseY = this.topPos + HEAT_Y + HEAT_H;
-            for (int row = 0; row < fillH; row++) {
-                float progress = (float) row / (float) HEAT_H;
-                int r = 255;
-                int g = Math.round(165 * (1.0F - progress));
-                int color = 0xFF000000 | (r << 16) | (g << 8);
-                guiGraphics.fill(baseX, baseY - row - 1, baseX + HEAT_W, baseY - row, color);
-            }
+            int yOffset = HEAT_H - fillH;
+            guiGraphics.blit(
+                    GUI_SPRITES,
+                    this.leftPos + HEAT_X,
+                    this.topPos + HEAT_Y + yOffset,
+                    76,
+                    yOffset,
+                    HEAT_W,
+                    fillH,
+                    128,
+                    128
+            );
         }
     }
 
