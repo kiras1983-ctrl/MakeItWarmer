@@ -31,7 +31,8 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
         this.data = data;
         this.blockPos = pos;
 
-        this.addSlot(new Slot(container, 0, 80, 18) {
+        // Слот топлива: координаты (79, 27) строго в светло-серой рамке над огнём, макс. 16 ед.
+        this.addSlot(new Slot(container, 0, 79, 27) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return WoodFuelHelper.isWoodFuel(stack);

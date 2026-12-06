@@ -19,15 +19,15 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     private static final ResourceLocation GUI_UNLIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_unlit.png");
     private static final ResourceLocation GUI_LIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_lit.png");
 
-    private static final int DAMPER_X = 18;
-    private static final int DAMPER_Y = 27;
-    private static final int DAMPER_W = 20;
-    private static final int DAMPER_H = 34;
+    private static final int DAMPER_X = 17;
+    private static final int DAMPER_Y = 26;
+    private static final int DAMPER_W = 22;
+    private static final int DAMPER_H = 35;
 
     private static final int HEAT_X = 132;
-    private static final int HEAT_Y = 19;
+    private static final int HEAT_Y = 20;
     private static final int HEAT_W = 8;
-    private static final int HEAT_H = 44;
+    private static final int HEAT_H = 43;
 
     public BurzhuykaScreen(BurzhuykaMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -62,27 +62,52 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
         ResourceLocation bg = this.menu.isLit() ? GUI_LIT : GUI_UNLIT;
         guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
 
+        // Тонкая цветная полоска-индикатор поддувала: низ (0), середина (1), верх (2)
         int damper = Math.max(0, Math.min(2, this.menu.getDamperState()));
-        int sliderY = this.topPos + DAMPER_Y + 4 + (2 - damper) * 10;
+        int sliderY = switch (damper) {
+            case 0 -> this.topPos + DAMPER_Y + DAMPER_H - 7;
+            case 1 -> this.topPos + DAMPER_Y + (DAMPER_H / 2) - 1;
+            default -> this.topPos + DAMPER_Y + 4;
+        };
         int sliderColor = switch (damper) {
             case 0 -> 0xFF8B1A1A;
-            case 1 -> 0xFFE68A1E;
-            default -> 0xFFFFD83B;
+            case 1 -> 0xFFFF8C00;
+            default -> 0xFFFFEA00;
         };
-        guiGraphics.fill(this.leftPos + DAMPER_X + 4, sliderY, this.leftPos + DAMPER_X + DAMPER_W - 4, sliderY + 5, sliderColor);
+        guiGraphics.fill(
+                this.leftPos + DAMPER_X + 5,
+                sliderY,
+                this.leftPos + DAMPER_X + DAMPER_W - 5,
+                sliderY + 3,
+                sliderColor
+        );
 
+        // Белая обводка при наведении курсора на регулятор поддувала
         if (isHovering(DAMPER_X, DAMPER_Y, DAMPER_W, DAMPER_H, mouseX, mouseY)) {
-            guiGraphics.fill(this.leftPos + DAMPER_X, this.topPos + DAMPER_Y, this.leftPos + DAMPER_X + DAMPER_W, this.topPos + DAMPER_Y + DAMPER_H, 0x28FFFFFF);
+            int x1 = this.leftPos + DAMPER_X;
+            int y1 = this.topPos + DAMPER_Y;
+            int x2 = x1 + DAMPER_W;
+            int y2 = y1 + DAMPER_H;
+            int white = 0xFFFFFFFF;
+            guiGraphics.fill(x1, y1, x2, y1 + 1, white);
+            guiGraphics.fill(x1, y2 - 1, x2, y2, white);
+            guiGraphics.fill(x1, y1, x1 + 1, y2, white);
+            guiGraphics.fill(x2 - 1, y1, x2, y2, white);
         }
 
+        // Термометр прогрева: градиент от оранжевого (#FFA500) к раскалённо-красному (#FF0000) снизу вверх
         int heat = Math.max(0, Math.min(100, this.menu.getHeatPercent()));
         int fillH = Math.round(HEAT_H * (heat / 100.0F));
         if (fillH > 0) {
-            float t = heat / 100.0F;
-            int r = 255;
-            int g = (int) (165 * (1.0F - t));
-            int color = 0xFF000000 | (r << 16) | (g << 8);
-            guiGraphics.fill(this.leftPos + HEAT_X, this.topPos + HEAT_Y + HEAT_H - fillH, this.leftPos + HEAT_X + HEAT_W, this.topPos + HEAT_Y + HEAT_H, color);
+            int baseX = this.leftPos + HEAT_X;
+            int baseY = this.topPos + HEAT_Y + HEAT_H;
+            for (int row = 0; row < fillH; row++) {
+                float progress = (float) row / (float) HEAT_H;
+                int r = 255;
+                int g = Math.round(165 * (1.0F - progress));
+                int color = 0xFF000000 | (r << 16) | (g << 8);
+                guiGraphics.fill(baseX, baseY - row - 1, baseX + HEAT_W, baseY - row, color);
+            }
         }
     }
 
