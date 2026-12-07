@@ -74,14 +74,9 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
         return heatLevel;
     }
 
-    public boolean isWelded() {
-        return getBlockState().getBlock() instanceof BurzhuykaBlock b && b.isWeldedTier();
-    }
-
     public static void serverTick(Level level, BlockPos pos, BlockState state, BurzhuykaBlockEntity be) {
         boolean wasLit = state.getValue(BurzhuykaBlock.LIT);
         int damper = state.getValue(BurzhuykaBlock.DAMPER);
-        boolean welded = be.isWelded();
         boolean dirty = false;
 
         if (damper == 0) {
@@ -105,9 +100,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
             if (be.burnTime <= 0 && !be.fuelStack.isEmpty() && WoodFuelHelper.isWoodFuel(be.fuelStack)) {
                 int baseBurn = ForgeHooks.getBurnTime(be.fuelStack, RecipeType.SMELTING);
                 if (baseBurn <= 0) baseBurn = 300;
-                if (welded) {
-                    baseBurn = Math.round(baseBurn * 1.35F);
-                }
+                baseBurn = Math.round(baseBurn * 1.35F);
                 be.burnTime = baseBurn;
                 be.burnDuration = baseBurn;
                 be.fuelStack.shrink(1);
@@ -124,7 +117,7 @@ public class BurzhuykaBlockEntity extends BlockEntity implements Container, Menu
                 dirty = true;
             }
         } else if (be.heatLevel > 0.0F) {
-            float coolingRate = welded ? 0.015F : 0.035F;
+            float coolingRate = 0.015F;
             be.heatLevel = Math.max(0.0F, be.heatLevel - coolingRate);
             dirty = true;
         }

@@ -31,7 +31,7 @@ public class BurzhuykaMenu extends AbstractContainerMenu {
         this.data = data;
         this.blockPos = pos;
 
-        this.addSlot(new Slot(container, 0, 79, 27) {
+        this.addSlot(new Slot(container, 0, 80, 27) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return WoodFuelHelper.isWoodFuel(stack);

@@ -20,8 +20,8 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     private static final ResourceLocation GUI_LIT = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_lit.png");
     private static final ResourceLocation GUI_SPRITES = new ResourceLocation(MakeItWarmerMod.MODID, "textures/gui/burzhuyka_gui_sprites.png");
 
-    private static final int DAMPER_X = 17;
-    private static final int DAMPER_Y = 26;
+    private static final int DAMPER_X = 16;
+    private static final int DAMPER_Y = 25;
     private static final int DAMPER_W = 22;
     private static final int DAMPER_H = 35;
 
@@ -61,7 +61,7 @@ public class BurzhuykaScreen extends AbstractContainerScreen<BurzhuykaMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         ResourceLocation bg = this.menu.isLit() ? GUI_LIT : GUI_UNLIT;
-        guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(bg, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         int damper = Math.max(0, Math.min(2, this.menu.getDamperState()));
         int spriteU = damper * 23;

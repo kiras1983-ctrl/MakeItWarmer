@@ -32,19 +32,12 @@ public class BurzhuykaBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final IntegerProperty DAMPER = IntegerProperty.create("damper", 0, 2);
 
-    private final boolean isWeldedTier;
-
-    public BurzhuykaBlock(Properties properties, boolean isWeldedTier) {
+    public BurzhuykaBlock(Properties properties) {
         super(properties);
-        this.isWeldedTier = isWeldedTier;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(LIT, false)
                 .setValue(DAMPER, 1));
-    }
-
-    public boolean isWeldedTier() {
-        return isWeldedTier;
     }
 
     @Override

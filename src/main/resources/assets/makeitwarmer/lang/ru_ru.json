@@ -1,13 +1,12 @@
 {
   "itemGroup.makeitwarmer": "Make It Warmer!",
+  "block.makeitwarmer.welded_burzhuyka": "Сварная буржуйка",
   "item.makeitwarmer.sheet_iron": "Листовое железо",
   "item.makeitwarmer.stovepipe": "Дымоходная труба",
-  "block.makeitwarmer.cylinder_burzhuyka": "Буржуйка из газового баллона",
-  "block.makeitwarmer.welded_burzhuyka": "Сварная стальная буржуйка",
   "container.makeitwarmer.burzhuyka": "Буржуйка",
-  "gui.makeitwarmer.damper.0": "Поддувало: Закрыто",
-  "gui.makeitwarmer.damper.1": "Поддувало: Приоткрыто (Норма)",
-  "gui.makeitwarmer.damper.2": "Поддувало: Открыто (Форсаж)",
-  "gui.makeitwarmer.damper.hint": "Нажмите, чтобы переключить тягу",
-  "gui.makeitwarmer.heat": "Прогрев корпуса: %s%%"
+  "gui.makeitwarmer.damper.0": "Поддувало: Закрыто (тушение)",
+  "gui.makeitwarmer.damper.1": "Поддувало: Приоткрыто (тление)",
+  "gui.makeitwarmer.damper.2": "Поддувало: Открыто (форсаж)",
+  "gui.makeitwarmer.damper.hint": "Нажмите для переключения",
+  "gui.makeitwarmer.heat": "Нагрев корпуса: %s%%"
 }

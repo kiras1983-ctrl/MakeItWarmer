@@ -1,13 +1,12 @@
 {
   "itemGroup.makeitwarmer": "Make It Warmer!",
+  "block.makeitwarmer.welded_burzhuyka": "Welded Burzhuyka Stove",
   "item.makeitwarmer.sheet_iron": "Sheet Iron",
   "item.makeitwarmer.stovepipe": "Stovepipe",
-  "block.makeitwarmer.cylinder_burzhuyka": "Gas Cylinder Potbelly Stove",
-  "block.makeitwarmer.welded_burzhuyka": "Welded Steel Potbelly Stove",
-  "container.makeitwarmer.burzhuyka": "Potbelly Stove",
-  "gui.makeitwarmer.damper.0": "Damper: Closed",
+  "container.makeitwarmer.burzhuyka": "Burzhuyka Stove",
+  "gui.makeitwarmer.damper.0": "Damper: Closed (Smothering)",
   "gui.makeitwarmer.damper.1": "Damper: Half-Open (Normal)",
-  "gui.makeitwarmer.damper.2": "Damper: Fully Open (Boost)",
-  "gui.makeitwarmer.damper.hint": "Click to cycle airflow",
+  "gui.makeitwarmer.damper.2": "Damper: Wide Open (Boost)",
+  "gui.makeitwarmer.damper.hint": "Click to toggle damper",
   "gui.makeitwarmer.heat": "Stove Heat: %s%%"
 }

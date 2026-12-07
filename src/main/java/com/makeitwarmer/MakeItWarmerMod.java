@@ -35,24 +35,16 @@ public class MakeItWarmerMod {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    public static final RegistryObject<Block> CYLINDER_BURZHUYKA = BLOCKS.register("cylinder_burzhuyka",
-            () -> new BurzhuykaBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_RED)
-                    .strength(3.0F, 6.0F)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-                    .lightLevel(state -> state.getValue(BurzhuykaBlock.LIT) ? 13 : 0), false));
-
     public static final RegistryObject<Block> WELDED_BURZHUYKA = BLOCKS.register("welded_burzhuyka",
             () -> new BurzhuykaBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(4.0F, 8.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()
-                    .lightLevel(state -> state.getValue(BurzhuykaBlock.LIT) ? 14 : 0), true));
+                    .lightLevel(state -> state.getValue(BurzhuykaBlock.LIT) ? 14 : 0)));
 
     public static final RegistryObject<BlockEntityType<BurzhuykaBlockEntity>> BURZHUYKA_BE = BLOCK_ENTITIES.register("burzhuyka",
-            () -> BlockEntityType.Builder.of(BurzhuykaBlockEntity::new, CYLINDER_BURZHUYKA.get(), WELDED_BURZHUYKA.get()).build(null));
+            () -> BlockEntityType.Builder.of(BurzhuykaBlockEntity::new, WELDED_BURZHUYKA.get()).build(null));
 
     public static final RegistryObject<MenuType<BurzhuykaMenu>> BURZHUYKA_MENU = MENUS.register("burzhuyka_menu",
             () -> IForgeMenuType.create(BurzhuykaMenu::new));
@@ -62,9 +54,6 @@ public class MakeItWarmerMod {
 
     public static final RegistryObject<Item> STOVEPIPE = ITEMS.register("stovepipe",
             () -> new Item(new Item.Properties()));
-
-    public static final RegistryObject<Item> CYLINDER_BURZHUYKA_ITEM = ITEMS.register("cylinder_burzhuyka",
-            () -> new BlockItem(CYLINDER_BURZHUYKA.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> WELDED_BURZHUYKA_ITEM = ITEMS.register("welded_burzhuyka",
             () -> new BlockItem(WELDED_BURZHUYKA.get(), new Item.Properties()));
@@ -76,7 +65,6 @@ public class MakeItWarmerMod {
                     .displayItems((params, output) -> {
                         output.accept(SHEET_IRON.get());
                         output.accept(STOVEPIPE.get());
-                        output.accept(CYLINDER_BURZHUYKA_ITEM.get());
                         output.accept(WELDED_BURZHUYKA_ITEM.get());
                     })
                     .build());
